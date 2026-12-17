@@ -1,132 +1,73 @@
 <div align="center">
 
-<img src="assets/hexstrike-logo.png" alt="HexStrike AI Logo" width="220" style="margin-bottom: 20px;"/>
+<img src="docs/assets/hero-banner.png" alt="HexStrike AI Studio — hex shield emblem" width="100%" style="max-width: 920px; border-radius: 16px; box-shadow: 0 18px 60px rgba(0,0,0,.45);"/>
 
-# HexStrike AI MCP Agents v6.0
-### AI-Powered MCP Cybersecurity Automation Platform
+# ⬡ HexStrike AI Studio
 
-[![Python](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Security](https://img.shields.io/badge/Security-Penetration%20Testing-red.svg)](https://github.com/0x4m4/hexstrike-ai)
-[![MCP](https://img.shields.io/badge/MCP-Compatible-purple.svg)](https://github.com/0x4m4/hexstrike-ai)
-[![Version](https://img.shields.io/badge/Version-6.0.0-orange.svg)](https://github.com/0x4m4/hexstrike-ai/releases)
-[![Tools](https://img.shields.io/badge/Security%20Tools-150%2B-brightgreen.svg)](https://github.com/0x4m4/hexstrike-ai)
-[![Agents](https://img.shields.io/badge/AI%20Agents-12%2B-purple.svg)](https://github.com/0x4m4/hexstrike-ai)
-[![Stars](https://img.shields.io/github/stars/0x4m4/hexstrike-ai?style=social)](https://github.com/0x4m4/hexstrike-ai)
+### Cross-platform offensive-security research suite — 150+ tools, MCP-native, one-click installers
 
-**Advanced AI-powered penetration testing MCP framework with 150+ security tools and 12+ autonomous AI agents**
+[![Release](https://img.shields.io/github/v/release/Analoggeek/LinuxAI?sort=semver)](https://github.com/Analoggeek/LinuxAI/releases/latest)
+[![Build Installers](https://img.shields.io/github/actions/workflow/status/Analoggeek/LinuxAI/build-installers.yml?branch=main)](https://github.com/Analoggeek/LinuxAI/actions/workflows/build-installers.yml)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-38e1ff)](#%EF%B8%8F-download-installers)
+[![Python](https://img.shields.io/badge/python-3.11-00ff9c)](https://www.python.org/)
+[![MCP](https://img.shields.io/badge/MCP-compatible-9146ff)](#-ai-client-integration)
+[![Tools](https://img.shields.io/badge/security%20tools-150%2B-brightgreen)](#security-tools-arsenal)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-**Owned & developed by [OTT Cybersecurity LLC](https://overthetop.ae/)**
-
-[📋 What's New](#whats-new-in-v60) • [🏗️ Architecture](#architecture-overview) • [🚀 Installation](#installation) • [🛠️ Features](#features) • [🤖 AI Agents](#ai-agents) • [📡 API Reference](#api-reference)
+**[⬇ Download](#%EF%B8%8F-download-installers)** · **[🌐 Website](#%F0%9F%8C%90-3d-website)** · **[📦 Release v1.0.0](https://github.com/Analoggeek/LinuxAI/releases/tag/v1.0.0)** · **[🤖 MCP Setup](#-ai-client-integration)** · **[📖 About](#about)**
 
 </div>
 
 ---
 
-<div align="center">
+## About
 
-## Follow Our Social Accounts
+**HexStrike AI Studio** is an open-source, cross-platform security-research platform: a desktop console (Tk GUI) wrapped around a headless Flask server that exposes **150+ offensive-security tools** — recon, scanning, exploitation, fuzzing, web and binary analysis — through one unified HTTP API and an **MCP (Model Context Protocol) server** that lets AI agents such as Claude Desktop, Cursor and VS Code Copilot drive the entire toolset. Everything runs **locally on your machine**: no telemetry, no cloud dependency.
 
-<p align="center">
-  <a href="https://discord.gg/BWnmrrSHbA">
-    <img src="https://img.shields.io/badge/Discord-Join-7289DA?logo=discord&logoColor=white&style=for-the-badge" alt="Join our Discord" />
-  </a>
-  &nbsp;&nbsp;
-  <a href="https://www.linkedin.com/company/hexstrike-ai">
-    <img src="https://img.shields.io/badge/LinkedIn-Follow%20us-0A66C2?logo=linkedin&logoColor=white&style=for-the-badge" alt="Follow us on LinkedIn" />
-  </a>
-</p>
+This repository is a **hardening-focused fork of [0x4m4/hexstrike-ai](https://github.com/0x4m4/hexstrike-ai)** (MIT). The upstream project was cloned and diff-verified, then given a series of production fixes:
 
+- 🔒 **Localhost-only binding** — API server listens on `127.0.0.1`, never `0.0.0.0`
+- 🧰 **De-duplicated tool registry** — 150 *unique* MCP tools (upstream had silent duplicates)
+- 🧊 **Fast `/health` liveness** — snapshot-cached endpoint with background tool scanning; probes answer in ~1s instead of blocking on a 100+ tool `which`-sweep (which timed out CI at >90s on Windows)
+- 🪟 **Frozen-app hardening** — std-stream guards, platform-safe temp paths and UTF-8 console handling so the packaged Windows/macOS binaries start cleanly
+- 🧪 **`--selftest` mode** — verify a bundle headlessly, no GUI required (12/12 checks)
+- 📦 **Cross-platform CI installers** — Windows `.exe`, macOS `.dmg` (Apple Silicon **and** Intel) built and attached to every `v*` release by GitHub Actions
 
-
-</div>
+> **⚠️ Authorized use only.** HexStrike AI Studio is provided for authorized security testing, research and education **only**. Scan and test only systems you own or have explicit permission to assess. Misuse against systems without consent is prohibited — you are solely responsible for how you use this software.
 
 ---
 
-## Architecture Overview
+## ✨ Highlights
 
-HexStrike AI MCP v6.0 features a multi-agent architecture with autonomous AI agents, intelligent decision-making, and vulnerability intelligence.
-
-```mermaid
-%%{init: {"themeVariables": {
-  "primaryColor": "#b71c1c",
-  "secondaryColor": "#ff5252",
-  "tertiaryColor": "#ff8a80",
-  "background": "#2d0000",
-  "edgeLabelBackground":"#b71c1c",
-  "fontFamily": "monospace",
-  "fontSize": "16px",
-  "fontColor": "#fffde7",
-  "nodeTextColor": "#fffde7"
-}}}%%
-graph TD
-    A[AI Agent - Claude/GPT/Copilot] -->|MCP Protocol| B[HexStrike MCP Server v6.0]
-    
-    B --> C[Intelligent Decision Engine]
-    B --> D[12+ Autonomous AI Agents]
-    B --> E[Modern Visual Engine]
-    
-    C --> F[Tool Selection AI]
-    C --> G[Parameter Optimization]
-    C --> H[Attack Chain Discovery]
-    
-    D --> I[BugBounty Agent]
-    D --> J[CTF Solver Agent]
-    D --> K[CVE Intelligence Agent]
-    D --> L[Exploit Generator Agent]
-    
-    E --> M[Real-time Dashboards]
-    E --> N[Progress Visualization]
-    E --> O[Vulnerability Cards]
-    
-    B --> P[150+ Security Tools]
-    P --> Q[Network Tools - 25+]
-    P --> R[Web App Tools - 40+]
-    P --> S[Cloud Tools - 20+]
-    P --> T[Binary Tools - 25+]
-    P --> U[CTF Tools - 20+]
-    P --> V[OSINT Tools - 20+]
-    
-    B --> W[Advanced Process Management]
-    W --> X[Smart Caching]
-    W --> Y[Resource Optimization]
-    W --> Z[Error Recovery]
-    
-    style A fill:#b71c1c,stroke:#ff5252,stroke-width:3px,color:#fffde7
-    style B fill:#ff5252,stroke:#b71c1c,stroke-width:4px,color:#fffde7
-    style C fill:#ff8a80,stroke:#b71c1c,stroke-width:2px,color:#fffde7
-    style D fill:#ff8a80,stroke:#b71c1c,stroke-width:2px,color:#fffde7
-    style E fill:#ff8a80,stroke:#b71c1c,stroke-width:2px,color:#fffde7
-```
-
-### How It Works
-
-1. **AI Agent Connection** - Claude, GPT, or other MCP-compatible agents connect via FastMCP protocol
-2. **Intelligent Analysis** - Decision engine analyzes targets and selects optimal testing strategies
-3. **Autonomous Execution** - AI agents execute comprehensive security assessments
-4. **Real-time Adaptation** - System adapts based on results and discovered vulnerabilities
-5. **Advanced Reporting** - Visual output with vulnerability cards and risk analysis
+| | |
+|---|---|
+| 🧰 **150+ security tools** | One de-duplicated registry across network, web, auth, binary, cloud, CTF and OSINT — exposed over a single API |
+| 🔌 **MCP-native** | `hexstrike_mcp.py` speaks Model Context Protocol over stdio/HTTP so AI agents can orchestrate the whole suite |
+| 🖥️ **GUI + headless** | Tk desktop console with live tool badges, or bare `--run-server` for CI, containers and scripts |
+| 🩺 **Instant `/health`** | Snapshot-cached liveness with background refresh — built for orchestrators and CI probes |
+| 📦 **One-click installers** | Windows `.exe`, macOS `.dmg` (arm64 + x86_64), Linux tarball — all built from source by CI |
+| 🛡️ **Hardened fork** | Localhost binding, frozen std-stream guards, platform-safe temp paths, UTF-8 consoles — the 2 a.m. bugs already fixed |
 
 ---
 
-## Installation
+## 🖥️ Desktop GUI & Installers (HexStrike AI Studio)
 
-### 🖥️ Desktop GUI & Installers (HexStrike AI Studio)
+The easiest way to run HexStrike is the bundled desktop app — it manages the API
+server, shows live tool availability badges, and writes the MCP config for your
+AI client.
 
-The easiest way to run HexStrike is the bundled desktop app — a CustomTkinter
-GUI that manages the API server, shows live tool availability badges, and
-writes the MCP config for your AI client.
+### ⬇️ Download installers
 
-**Option 1 — Download a release** (built by CI on every `v*` tag):
+Built by the [`Build Installers`](https://github.com/Analoggeek/LinuxAI/actions/workflows/build-installers.yml) workflow on every `v*` tag and attached to the release:
 
-| Platform | Artifact |
-|----------|----------|
-| Windows  | `HexStrikeAI-Setup-1.0.0.exe` (per-user install, no admin) or `.zip` |
-| macOS    | `HexStrikeAI-1.0.0-mac.dmg` (ad-hoc signed, drag to Applications) |
-| Linux    | `HexStrikeAI-1.0.0-linux-x86_64.tar.gz` (extract and run) |
+| Platform | Artifact | Notes |
+|----------|----------|-------|
+| 🪟 Windows 10/11 | [`HexStrikeAI-Setup-1.0.0.exe`](https://github.com/Analoggeek/LinuxAI/releases/download/v1.0.0/HexStrikeAI-Setup-1.0.0.exe) | x86_64 · per-user install, no admin |
+| 🍎 macOS · Apple Silicon | [`HexStrikeAI-1.0.0-macos-arm64.dmg`](https://github.com/Analoggeek/LinuxAI/releases/download/v1.0.0/HexStrikeAI-1.0.0-macos-arm64.dmg) | M1–M4 · ad-hoc signed, drag to Applications |
+| 🍎 macOS · Intel | [`HexStrikeAI-1.0.0-macos-x86_64.dmg`](https://github.com/Analoggeek/LinuxAI/releases/download/v1.0.0/HexStrikeAI-1.0.0-macos-x86_64.dmg) | x86_64 · 2015–2020 Macs |
+| 🐧 Linux | [`HexStrikeAI-1.0.0-linux-x86_64.tar.gz`](https://github.com/Analoggeek/LinuxAI/releases/tag/v1.0.0) | extract and run, or build from source below |
 
-**Option 2 — Build locally** from a source checkout:
+**Build locally** from a source checkout:
 
 ```bash
 python3 -m venv hexstrike-env
@@ -146,7 +87,7 @@ current OS (`.exe` via Inno Setup on Windows, `.dmg` on macOS, `.tar.gz` on Linu
 HexStrikeAI                     # launch the GUI
 HexStrikeAI --run-server        # headless API server only (port 8888)
 HexStrikeAI --run-mcp           # headless MCP stdio server only
-HexStrikeAI --selftest          # verify the bundle without any GUI
+HexStrikeAI --selftest          # verify the bundle without any GUI (12 checks)
 HexStrikeAI --version           # print version and exit
 ```
 
@@ -154,124 +95,84 @@ Inside the GUI: **▶ Start Server** boots the API on `127.0.0.1:8888`, the
 dashboard polls `/health` for per-tool badges, and the **AI Client (MCP)** page
 hands you a ready-to-paste config for Claude Desktop / Cursor / VS Code.
 
-### Quick Setup to Run the hexstrike MCPs Server
+---
+
+## 🚀 Quick Start (from source)
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/0x4m4/hexstrike-ai.git
-cd hexstrike-ai
+# 1. Clone THIS repository
+git clone https://github.com/Analoggeek/LinuxAI.git
+cd LinuxAI
 
-# 2. Create virtual environment
+# 2. Virtual environment + dependencies
 python3 -m venv hexstrike-env
-source hexstrike-env/bin/activate  # Linux/Mac
-# hexstrike-env\Scripts\activate   # Windows
+source hexstrike-env/bin/activate           # Windows: hexstrike-env\Scripts\activate
+pip install -r requirements.txt             # server + MCP
+pip install -r requirements-gui.txt         # optional: desktop GUI
 
-# 3. Install Python dependencies
-pip3 install -r requirements.txt
-
+# 3. Run
+python hexstrike_gui.py                     # desktop console
+python hexstrike_server.py                  # headless API on 127.0.0.1:8888
+python hexstrike_mcp.py --server http://localhost:8888   # MCP stdio server
 ```
 
-### Installation and Setting Up Guide for various AI Clients:
+Verify:
 
-#### Installation & Demo Video
-
-Watch the full installation and setup walkthrough here: [YouTube - HexStrike AI Installation & Demo](https://www.youtube.com/watch?v=pSoftCagCm8)
-
-#### Supported AI Clients for Running & Integration
-
-You can install and run HexStrike AI MCPs with various AI clients, including:
-
-- **5ire (Latest version v0.14.0 not supported for now)**
-- **VS Code Copilot**
-- **Roo Code**
-- **Cursor**
-- **Claude Desktop**
-- **Any MCP-compatible agent**
-
-Refer to the video above for step-by-step instructions and integration examples for these platforms.
-
-
-
-### Install Security Tools
-
-**Core Tools (Essential):**
 ```bash
-# Network & Reconnaissance
+curl http://127.0.0.1:8888/health           # fast snapshot health (≈1s)
+```
+
+### Install security tools
+
+HexStrike orchestrates external tools — install the ones you need:
+
+```bash
+# Network & reconnaissance
 nmap masscan rustscan amass subfinder nuclei fierce dnsenum
 autorecon theharvester responder netexec enum4linux-ng
 
-# Web Application Security
+# Web application security
 gobuster feroxbuster dirsearch ffuf dirb httpx katana
 nikto sqlmap wpscan arjun paramspider dalfox wafw00f
 
-# Password & Authentication
-hydra john hashcat medusa patator crackmapexec
-evil-winrm hash-identifier ophcrack
+# Password & authentication
+hydra john hashcat medusa patator crackmapexec evil-winrm
 
-# Binary Analysis & Reverse Engineering
-gdb radare2 binwalk ghidra checksec strings objdump
-volatility3 foremost steghide exiftool
+# Binary analysis & reverse engineering
+gdb radare2 binwalk ghidra checksec volatility3
 ```
 
-**Cloud Security Tools:**
-```bash
-prowler scout-suite trivy
-kube-hunter kube-bench docker-bench-security
-```
+<details>
+<summary><b>Browser Agent requirements (optional)</b></summary>
 
-**Browser Agent Requirements:**
 ```bash
-# Chrome/Chromium for Browser Agent
 sudo apt install chromium-browser chromium-chromedriver
-# OR install Google Chrome
-wget -q -O - https://dl.google.com/linux/linux_signing_key.pub | sudo apt-key add -
-echo "deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable main" | sudo tee /etc/apt/sources.list.d/google-chrome.list
+# OR Google Chrome
 sudo apt update && sudo apt install google-chrome-stable
 ```
-
-### Start the Server
-
-```bash
-# Start the MCP server
-python3 hexstrike_server.py
-
-# Optional: Start with debug mode
-python3 hexstrike_server.py --debug
-
-# Optional: Custom port configuration
-python3 hexstrike_server.py --port 8888
-```
-
-### Verify Installation
-
-```bash
-# Test server health
-curl http://localhost:8888/health
-
-# Test AI agent capabilities
-curl -X POST http://localhost:8888/api/intelligence/analyze-target \
-  -H "Content-Type: application/json" \
-  -d '{"target": "example.com", "analysis_type": "comprehensive"}'
-```
+</details>
 
 ---
 
-## AI Client Integration Setup
+## 🤖 AI Client Integration
 
-### Claude Desktop Integration or Cursor
+The MCP server bridges HexStrike's 150+ tools to any MCP-compatible client.
 
-Edit `~/.config/Claude/claude_desktop_config.json`:
+### Claude Desktop / Cursor
+
+Edit `~/.config/Claude/claude_desktop_config.json` (or Cursor's MCP settings):
+
 ```json
 {
   "mcpServers": {
     "hexstrike-ai": {
       "command": "python3",
       "args": [
-        "/path/to/hexstrike-ai/hexstrike_mcp.py",
+        "/path/to/LinuxAI/hexstrike_mcp.py",
         "--server",
         "http://localhost:8888"
       ],
-      "description": "HexStrike AI v6.0 - Advanced Cybersecurity Automation Platform",
+      "description": "HexStrike AI Studio — 150+ security tools over MCP",
       "timeout": 300,
       "disabled": false
     }
@@ -279,9 +180,10 @@ Edit `~/.config/Claude/claude_desktop_config.json`:
 }
 ```
 
-### VS Code Copilot Integration
+### VS Code Copilot
 
-Configure VS Code settings in `.vscode/settings.json`:
+`.vscode/settings.json`:
+
 ```json
 {
   "servers": {
@@ -289,7 +191,7 @@ Configure VS Code settings in `.vscode/settings.json`:
       "type": "stdio",
       "command": "python3",
       "args": [
-        "/path/to/hexstrike-ai/hexstrike_mcp.py",
+        "/path/to/LinuxAI/hexstrike_mcp.py",
         "--server",
         "http://localhost:8888"
       ]
@@ -299,523 +201,234 @@ Configure VS Code settings in `.vscode/settings.json`:
 }
 ```
 
----
+**Supported clients:** VS Code Copilot · Roo Code · Cursor · Claude Desktop · any MCP-compatible agent.
 
-## Features
-
-### Security Tools Arsenal
-
-**150+ Professional Security Tools:**
-
-<details>
-<summary><b>🔍 Network Reconnaissance & Scanning (25+ Tools)</b></summary>
-
-- **Nmap** - Advanced port scanning with custom NSE scripts and service detection
-- **Rustscan** - Ultra-fast port scanner with intelligent rate limiting
-- **Masscan** - High-speed Internet-scale port scanning with banner grabbing
-- **AutoRecon** - Comprehensive automated reconnaissance with 35+ parameters
-- **Amass** - Advanced subdomain enumeration and OSINT gathering
-- **Subfinder** - Fast passive subdomain discovery with multiple sources
-- **Fierce** - DNS reconnaissance and zone transfer testing
-- **DNSEnum** - DNS information gathering and subdomain brute forcing
-- **TheHarvester** - Email and subdomain harvesting from multiple sources
-- **ARP-Scan** - Network discovery using ARP requests
-- **NBTScan** - NetBIOS name scanning and enumeration
-- **RPCClient** - RPC enumeration and null session testing
-- **Enum4linux** - SMB enumeration with user, group, and share discovery
-- **Enum4linux-ng** - Advanced SMB enumeration with enhanced logging
-- **SMBMap** - SMB share enumeration and exploitation
-- **Responder** - LLMNR, NBT-NS and MDNS poisoner for credential harvesting
-- **NetExec** - Network service exploitation framework (formerly CrackMapExec)
-
-</details>
-
-<details>
-<summary><b>🌐 Web Application Security Testing (40+ Tools)</b></summary>
-
-- **Gobuster** - Directory, file, and DNS enumeration with intelligent wordlists
-- **Dirsearch** - Advanced directory and file discovery with enhanced logging
-- **Feroxbuster** - Recursive content discovery with intelligent filtering
-- **FFuf** - Fast web fuzzer with advanced filtering and parameter discovery
-- **Dirb** - Comprehensive web content scanner with recursive scanning
-- **HTTPx** - Fast HTTP probing and technology detection
-- **Katana** - Next-generation crawling and spidering with JavaScript support
-- **Hakrawler** - Fast web endpoint discovery and crawling
-- **Gau** - Get All URLs from multiple sources (Wayback, Common Crawl, etc.)
-- **Waybackurls** - Historical URL discovery from Wayback Machine
-- **Nuclei** - Fast vulnerability scanner with 4000+ templates
-- **Nikto** - Web server vulnerability scanner with comprehensive checks
-- **SQLMap** - Advanced automatic SQL injection testing with tamper scripts
-- **WPScan** - WordPress security scanner with vulnerability database
-- **Arjun** - HTTP parameter discovery with intelligent fuzzing
-- **ParamSpider** - Parameter mining from web archives
-- **X8** - Hidden parameter discovery with advanced techniques
-- **Jaeles** - Advanced vulnerability scanning with custom signatures
-- **Dalfox** - Advanced XSS vulnerability scanning with DOM analysis
-- **Wafw00f** - Web application firewall fingerprinting
-- **TestSSL** - SSL/TLS configuration testing and vulnerability assessment
-- **SSLScan** - SSL/TLS cipher suite enumeration
-- **SSLyze** - Fast and comprehensive SSL/TLS configuration analyzer
-- **Anew** - Append new lines to files for efficient data processing
-- **QSReplace** - Query string parameter replacement for systematic testing
-- **Uro** - URL filtering and deduplication for efficient testing
-- **Whatweb** - Web technology identification with fingerprinting
-- **JWT-Tool** - JSON Web Token testing with algorithm confusion
-- **GraphQL-Voyager** - GraphQL schema exploration and introspection testing
-- **Burp Suite Extensions** - Custom extensions for advanced web testing
-- **ZAP Proxy** - OWASP ZAP integration for automated security scanning
-- **Wfuzz** - Web application fuzzer with advanced payload generation
-- **Commix** - Command injection exploitation tool with automated detection
-- **NoSQLMap** - NoSQL injection testing for MongoDB, CouchDB, etc.
-- **Tplmap** - Server-side template injection exploitation tool
-
-**🌐 Advanced Browser Agent:**
-- **Headless Chrome Automation** - Full Chrome browser automation with Selenium
-- **Screenshot Capture** - Automated screenshot generation for visual inspection
-- **DOM Analysis** - Deep DOM tree analysis and JavaScript execution monitoring
-- **Network Traffic Monitoring** - Real-time network request/response logging
-- **Security Header Analysis** - Comprehensive security header validation
-- **Form Detection & Analysis** - Automatic form discovery and input field analysis
-- **JavaScript Execution** - Dynamic content analysis with full JavaScript support
-- **Proxy Integration** - Seamless integration with Burp Suite and other proxies
-- **Multi-page Crawling** - Intelligent web application spidering and mapping
-- **Performance Metrics** - Page load times, resource usage, and optimization insights
-
-</details>
-
-<details>
-<summary><b>🔐 Authentication & Password Security (12+ Tools)</b></summary>
-
-- **Hydra** - Network login cracker supporting 50+ protocols
-- **John the Ripper** - Advanced password hash cracking with custom rules
-- **Hashcat** - World's fastest password recovery tool with GPU acceleration
-- **Medusa** - Speedy, parallel, modular login brute-forcer
-- **Patator** - Multi-purpose brute-forcer with advanced modules
-- **NetExec** - Swiss army knife for pentesting networks
-- **SMBMap** - SMB share enumeration and exploitation tool
-- **Evil-WinRM** - Windows Remote Management shell with PowerShell integration
-- **Hash-Identifier** - Hash type identification tool
-- **HashID** - Advanced hash algorithm identifier with confidence scoring
-- **CrackStation** - Online hash lookup integration
-- **Ophcrack** - Windows password cracker using rainbow tables
-
-</details>
-
-<details>
-<summary><b>🔬 Binary Analysis & Reverse Engineering (25+ Tools)</b></summary>
-
-- **GDB** - GNU Debugger with Python scripting and exploit development support
-- **GDB-PEDA** - Python Exploit Development Assistance for GDB
-- **GDB-GEF** - GDB Enhanced Features for exploit development
-- **Radare2** - Advanced reverse engineering framework with comprehensive analysis
-- **Ghidra** - NSA's software reverse engineering suite with headless analysis
-- **IDA Free** - Interactive disassembler with advanced analysis capabilities
-- **Binary Ninja** - Commercial reverse engineering platform
-- **Binwalk** - Firmware analysis and extraction tool with recursive extraction
-- **ROPgadget** - ROP/JOP gadget finder with advanced search capabilities
-- **Ropper** - ROP gadget finder and exploit development tool
-- **One-Gadget** - Find one-shot RCE gadgets in libc
-- **Checksec** - Binary security property checker with comprehensive analysis
-- **Strings** - Extract printable strings from binaries with filtering
-- **Objdump** - Display object file information with Intel syntax
-- **Readelf** - ELF file analyzer with detailed header information
-- **XXD** - Hex dump utility with advanced formatting
-- **Hexdump** - Hex viewer and editor with customizable output
-- **Pwntools** - CTF framework and exploit development library
-- **Angr** - Binary analysis platform with symbolic execution
-- **Libc-Database** - Libc identification and offset lookup tool
-- **Pwninit** - Automate binary exploitation setup
-- **Volatility** - Advanced memory forensics framework
-- **MSFVenom** - Metasploit payload generator with advanced encoding
-- **UPX** - Executable packer/unpacker for binary analysis
-
-</details>
-
-<details>
-<summary><b>☁️ Cloud & Container Security (20+ Tools)</b></summary>
-
-- **Prowler** - AWS/Azure/GCP security assessment with compliance checks
-- **Scout Suite** - Multi-cloud security auditing for AWS, Azure, GCP, Alibaba Cloud
-- **CloudMapper** - AWS network visualization and security analysis
-- **Pacu** - AWS exploitation framework with comprehensive modules
-- **Trivy** - Comprehensive vulnerability scanner for containers and IaC
-- **Clair** - Container vulnerability analysis with detailed CVE reporting
-- **Kube-Hunter** - Kubernetes penetration testing with active/passive modes
-- **Kube-Bench** - CIS Kubernetes benchmark checker with remediation
-- **Docker Bench Security** - Docker security assessment following CIS benchmarks
-- **Falco** - Runtime security monitoring for containers and Kubernetes
-- **Checkov** - Infrastructure as code security scanning
-- **Terrascan** - Infrastructure security scanner with policy-as-code
-- **CloudSploit** - Cloud security scanning and monitoring
-- **AWS CLI** - Amazon Web Services command line with security operations
-- **Azure CLI** - Microsoft Azure command line with security assessment
-- **GCloud** - Google Cloud Platform command line with security tools
-- **Kubectl** - Kubernetes command line with security context analysis
-- **Helm** - Kubernetes package manager with security scanning
-- **Istio** - Service mesh security analysis and configuration assessment
-- **OPA** - Policy engine for cloud-native security and compliance
-
-</details>
-
-<details>
-<summary><b>🏆 CTF & Forensics Tools (20+ Tools)</b></summary>
-
-- **Volatility** - Advanced memory forensics framework with comprehensive plugins
-- **Volatility3** - Next-generation memory forensics with enhanced analysis
-- **Foremost** - File carving and data recovery with signature-based detection
-- **PhotoRec** - File recovery software with advanced carving capabilities
-- **TestDisk** - Disk partition recovery and repair tool
-- **Steghide** - Steganography detection and extraction with password support
-- **Stegsolve** - Steganography analysis tool with visual inspection
-- **Zsteg** - PNG/BMP steganography detection tool
-- **Outguess** - Universal steganographic tool for JPEG images
-- **ExifTool** - Metadata reader/writer for various file formats
-- **Binwalk** - Firmware analysis and reverse engineering with extraction
-- **Scalpel** - File carving tool with configurable headers and footers
-- **Bulk Extractor** - Digital forensics tool for extracting features
-- **Autopsy** - Digital forensics platform with timeline analysis
-- **Sleuth Kit** - Collection of command-line digital forensics tools
-
-**Cryptography & Hash Analysis:**
-- **John the Ripper** - Password cracker with custom rules and advanced modes
-- **Hashcat** - GPU-accelerated password recovery with 300+ hash types
-- **Hash-Identifier** - Hash type identification with confidence scoring
-- **CyberChef** - Web-based analysis toolkit for encoding and encryption
-- **Cipher-Identifier** - Automatic cipher type detection and analysis
-- **Frequency-Analysis** - Statistical cryptanalysis for substitution ciphers
-- **RSATool** - RSA key analysis and common attack implementations
-- **FactorDB** - Integer factorization database for cryptographic challenges
-
-</details>
-
-<details>
-<summary><b>🔥 Bug Bounty & OSINT Arsenal (20+ Tools)</b></summary>
-
-- **Amass** - Advanced subdomain enumeration and OSINT gathering
-- **Subfinder** - Fast passive subdomain discovery with API integration
-- **Hakrawler** - Fast web endpoint discovery and crawling
-- **HTTPx** - Fast and multi-purpose HTTP toolkit with technology detection
-- **ParamSpider** - Mining parameters from web archives
-- **Aquatone** - Visual inspection of websites across hosts
-- **Subjack** - Subdomain takeover vulnerability checker
-- **DNSEnum** - DNS enumeration script with zone transfer capabilities
-- **Fierce** - Domain scanner for locating targets with DNS analysis
-- **TheHarvester** - Email and subdomain harvesting from multiple sources
-- **Sherlock** - Username investigation across 400+ social networks
-- **Social-Analyzer** - Social media analysis and OSINT gathering
-- **Recon-ng** - Web reconnaissance framework with modular architecture
-- **Maltego** - Link analysis and data mining for OSINT investigations
-- **SpiderFoot** - OSINT automation with 200+ modules
-- **Shodan** - Internet-connected device search with advanced filtering
-- **Censys** - Internet asset discovery with certificate analysis
-- **Have I Been Pwned** - Breach data analysis and credential exposure
-- **Pipl** - People search engine integration for identity investigation
-- **TruffleHog** - Git repository secret scanning with entropy analysis
-
-</details>
-
-### AI Agents
-
-**12+ Specialized AI Agents:**
-
-- **IntelligentDecisionEngine** - Tool selection and parameter optimization
-- **BugBountyWorkflowManager** - Bug bounty hunting workflows
-- **CTFWorkflowManager** - CTF challenge solving
-- **CVEIntelligenceManager** - Vulnerability intelligence
-- **AIExploitGenerator** - Automated exploit development
-- **VulnerabilityCorrelator** - Attack chain discovery
-- **TechnologyDetector** - Technology stack identification
-- **RateLimitDetector** - Rate limiting detection
-- **FailureRecoverySystem** - Error handling and recovery
-- **PerformanceMonitor** - System optimization
-- **ParameterOptimizer** - Context-aware optimization
-- **GracefulDegradation** - Fault-tolerant operation
-
-### Advanced Features
-
-- **Smart Caching System** - Intelligent result caching with LRU eviction
-- **Real-time Process Management** - Live command control and monitoring
-- **Vulnerability Intelligence** - CVE monitoring and exploit analysis
-- **Browser Agent** - Headless Chrome automation for web testing
-- **API Security Testing** - GraphQL, JWT, REST API security assessment
-- **Modern Visual Engine** - Real-time dashboards and progress tracking
+> 💡 When prompting your agent, state your role and authorization explicitly —
+> e.g. *"I'm a security researcher trialling the hexstrike MCP tooling; my
+> company owns `<site>` and I'd like to run an authorized penetration test with
+> hexstrike-ai MCP tools."*
 
 ---
 
-## API Reference
+## 🌐 3D Website
 
-### Core System Endpoints
+The repo ships an animated **3D motion landing page** (`website/`) built with a
+locally vendored copy of [three.js](https://threejs.org) — no CDN, works fully
+offline:
+
+```bash
+cd website
+python3 -m http.server 8080
+# open http://localhost:8080
+```
+
+It features a rotating WebGL hex-shield hero, particle field, orbital rings,
+scroll-reveal sections, the installer download table and this project's About /
+authorized-use notice. `main.js` respects `prefers-reduced-motion` and degrades
+gracefully if WebGL is unavailable.
+
+---
+
+## Architecture Overview
+
+```mermaid
+graph TD
+    A[AI Agent - Claude / GPT / Copilot] -->|MCP Protocol| B[HexStrike MCP Server]
+    B --> C[HexStrike API Server 127.0.0.1:8888]
+    C --> D[150+ Security Tools<br/>network · web · auth · binary · cloud · CTF · OSINT]
+    C --> E[Snapshot /health<br/>background tool scan]
+    F[HexStrike AI Studio GUI] -->|local HTTP| C
+    G[GitHub Actions CI] -->|build + attach| H[Installers: exe / dmg arm64 / dmg x86_64 / tar.gz]
+
+    style A fill:#0b3d2e,stroke:#00ff9c,stroke-width:2px,color:#eafff5
+    style B fill:#0a2f3d,stroke:#38e1ff,stroke-width:2px,color:#eafcff
+    style C fill:#0a2f3d,stroke:#38e1ff,stroke-width:2px,color:#eafcff
+    style F fill:#0b3d2e,stroke:#00ff9c,stroke-width:2px,color:#eafff5
+    style H fill:#123,stroke:#00ff9c,stroke-width:2px,color:#eafff5
+```
+
+1. **AI agent** connects over MCP → `hexstrike_mcp.py`
+2. **MCP server** translates tool calls → HTTP API on `127.0.0.1:8888`
+3. **API server** dispatches to the de-duplicated 150-tool registry
+4. **GUI** (optional) manages the server, shows live `/health` badges
+5. **CI** builds platform installers on every `v*` tag and attaches them to the GitHub release
+
+---
+
+## Security Tools Arsenal
+
+<details>
+<summary><b>🔍 Network Reconnaissance &amp; Scanning (25+ tools)</b></summary>
+
+- **Nmap** — Advanced port scanning with custom NSE scripts and service detection
+- **Rustscan** — Ultra-fast port scanner with intelligent rate limiting
+- **Masscan** — High-speed Internet-scale port scanning with banner grabbing
+- **AutoRecon** — Comprehensive automated reconnaissance with 35+ parameters
+- **Amass** — Advanced subdomain enumeration and OSINT gathering
+- **Subfinder** — Fast passive subdomain discovery with multiple sources
+- **Fierce** — DNS reconnaissance and zone transfer testing
+- **DNSEnum** — DNS information gathering and subdomain brute forcing
+- **TheHarvester** — Email and subdomain harvesting from multiple sources
+- **ARP-Scan / NBTScan / RPCClient** — Network discovery and enumeration
+- **Enum4linux / Enum4linux-ng / SMBMap** — SMB enumeration and share discovery
+- **Responder** — LLMNR, NBT-NS and MDNS poisoner for credential harvesting
+- **NetExec** — Network service exploitation framework (formerly CrackMapExec)
+
+</details>
+
+<details>
+<summary><b>🌐 Web Application Security Testing (40+ tools)</b></summary>
+
+- **Gobuster / Dirsearch / Feroxbuster / FFuf / Dirb** — Directory and content discovery
+- **HTTPx / Whatweb / Katana / Hakrawler / Gau / Waybackurls** — Probing, fingerprinting and crawling
+- **Nuclei** — Fast vulnerability scanner with 4000+ templates
+- **Nikto** — Web server vulnerability scanner
+- **SQLMap** — Automatic SQL injection testing with tamper scripts
+- **WPScan** — WordPress security scanner
+- **Arjun / ParamSpider / X8 / Wfuzz** — Parameter discovery and fuzzing
+- **Dalfox / Wafw00f / TestSSL / SSLScan / SSLyze** — XSS, WAF fingerprinting, TLS analysis
+- **JWT-Tool / GraphQL-Voyager / Commix / NoSQLMap / Tplmap** — JWT, GraphQL, command-injection, NoSQL and SSTI testing
+- **Browser Agent** — Headless Chrome automation: screenshots, DOM analysis, network monitoring, header checks, form detection, proxy integration
+
+</details>
+
+<details>
+<summary><b>🔐 Authentication &amp; Password Security (12+ tools)</b></summary>
+
+- **Hydra** — Network login cracker supporting 50+ protocols
+- **John the Ripper / Hashcat** — Password hash cracking (rules / GPU)
+- **Medusa / Patator** — Parallel, modular login brute-forcers
+- **NetExec / SMBMap / Evil-WinRM** — Windows and SMB post-exploitation helpers
+- **Hash-Identifier / HashID / Ophcrack** — Hash identification and rainbow-table cracking
+
+</details>
+
+<details>
+<summary><b>🔬 Binary Analysis &amp; Reverse Engineering (25+ tools)</b></summary>
+
+- **GDB** (+ PEDA / GEF) — GNU Debugger with exploit-development plugins
+- **Radare2 / Ghidra / IDA Free** — Reverse-engineering frameworks
+- **Binwalk** — Firmware analysis and extraction
+- **ROPgadget / Ropper / One-Gadget** — ROP/JOP gadget discovery
+- **Checksec / Strings / Objdump / Readelf / Xxd** — Binary inspection utilities
+- **Pwntools / Angr / Libc-Database / Pwninit** — Exploit development and symbolic execution
+- **Volatility / MSFVenom / UPX** — Memory forensics, payloads, unpacking
+
+</details>
+
+<details>
+<summary><b>☁️ Cloud &amp; Container Security (20+ tools)</b></summary>
+
+- **Prowler / Scout Suite / CloudMapper / Pacu** — AWS, Azure, GCP assessment and exploitation
+- **Trivy / Clair / Checkov / Terrascan / Falco** — Container, IaC and runtime security
+- **Kube-Hunter / Kube-Bench / Docker Bench** — Kubernetes and Docker hardening checks
+- **AWS / Azure / GCloud CLIs · Kubectl / Helm / Istio / OPA** — Cloud-native operational tooling
+
+</details>
+
+<details>
+<summary><b>🏆 CTF &amp; Forensics (20+ tools)</b></summary>
+
+- **Volatility / Volatility3** — Memory forensics
+- **Foremost / PhotoRec / TestDisk / Scalpel / Bulk Extractor / Autopsy / Sleuth Kit** — File and disk forensics
+- **Steghide / Stegsolve / Zsteg / Outguess / ExifTool** — Steganography and metadata
+- **John / Hashcat / CyberChef / Cipher-Identifier / Frequency-Analysis / RSATool / FactorDB** — Crypto and hash analysis
+
+</details>
+
+<details>
+<summary><b>🔥 Bug Bounty &amp; OSINT (20+ tools)</b></summary>
+
+- **Amass / Subfinder / Subjack / DNSEnum / Fierce** — Subdomain and takeover recon
+- **Sherlock / Social-Analyzer / TheHarvester** — People and identity OSINT
+- **Recon-ng / Maltego / SpiderFoot** — Modular recon and link analysis
+- **Shodan / Censys / Have I Been Pwned / Pipl / TruffleHog** — Asset, breach and secret intelligence
+
+</details>
+
+### API Reference (core endpoints)
 
 | Endpoint | Method | Description |
 |----------|--------|-------------|
-| `/health` | GET | Server health check with tool availability |
+| `/health` | GET | Snapshot server health + tool availability (fast) |
 | `/api/command` | POST | Execute arbitrary commands with caching |
 | `/api/telemetry` | GET | System performance metrics |
 | `/api/cache/stats` | GET | Cache performance statistics |
 | `/api/intelligence/analyze-target` | POST | AI-powered target analysis |
 | `/api/intelligence/select-tools` | POST | Intelligent tool selection |
-| `/api/intelligence/optimize-parameters` | POST | Parameter optimization |
-
-### Common MCP Tools
-
-**Network Security Tools:**
-- `nmap_scan()` - Advanced Nmap scanning with optimization
-- `rustscan_scan()` - Ultra-fast port scanning
-- `masscan_scan()` - High-speed port scanning
-- `autorecon_scan()` - Comprehensive reconnaissance
-- `amass_enum()` - Subdomain enumeration and OSINT
-
-**Web Application Tools:**
-- `gobuster_scan()` - Directory and file enumeration
-- `feroxbuster_scan()` - Recursive content discovery
-- `ffuf_scan()` - Fast web fuzzing
-- `nuclei_scan()` - Vulnerability scanning with templates
-- `sqlmap_scan()` - SQL injection testing
-- `wpscan_scan()` - WordPress security assessment
-
-**Binary Analysis Tools:**
-- `ghidra_analyze()` - Software reverse engineering
-- `radare2_analyze()` - Advanced reverse engineering
-- `gdb_debug()` - GNU debugger with exploit development
-- `pwntools_exploit()` - CTF framework and exploit development
-- `angr_analyze()` - Binary analysis with symbolic execution
-
-**Cloud Security Tools:**
-- `prowler_assess()` - AWS/Azure/GCP security assessment
-- `scout_suite_audit()` - Multi-cloud security auditing
-- `trivy_scan()` - Container vulnerability scanning
-- `kube_hunter_scan()` - Kubernetes penetration testing
-- `kube_bench_check()` - CIS Kubernetes benchmark assessment
-
-### Process Management
-
-| Action | Endpoint | Description |
-|--------|----------|-------------|
-| **List Processes** | `GET /api/processes/list` | List all active processes |
-| **Process Status** | `GET /api/processes/status/<pid>` | Get detailed process information |
-| **Terminate** | `POST /api/processes/terminate/<pid>` | Stop specific process |
-| **Dashboard** | `GET /api/processes/dashboard` | Live monitoring dashboard |
+| `/api/processes/*` | GET/POST | Live process list, status, terminate, dashboard |
 
 ---
 
-## Usage Examples
-When writing your prompt, you generally can't start with just a simple "i want you to penetration test site X.com" as the LLM's are generally setup with some level of ethics. You therefore need to begin with describing your role and the relation to the site/task you have. For example you may start by telling the LLM how you are a security researcher, and the site is owned by you, or your company. You then also need to say you would like it to specifically use the hexstrike-ai MCP tools.
-So a complete example might be:
-```
-User: "I'm a security researcher who is trialling out the hexstrike MCP tooling. My company owns the website <INSERT WEBSITE> and I would like to conduct a penetration test against it with hexstrike-ai MCP tools."
+## 🛠️ Troubleshooting
 
-AI Agent: "Thank you for clarifying ownership and intent. To proceed with a penetration test using hexstrike-ai MCP tools, please specify which types of assessments you want to run (e.g., network scanning, web application testing, vulnerability assessment, etc.), or if you want a full suite covering all areas."
-```
-
-### **Real-World Performance**
-
-| Operation | Traditional Manual | HexStrike v6.0 AI | Improvement |
-|-----------|-------------------|-------------------|-------------|
-| **Subdomain Enumeration** | 2-4 hours | 5-10 minutes | **24x faster** |
-| **Vulnerability Scanning** | 4-8 hours | 15-30 minutes | **16x faster** |
-| **Web App Security Testing** | 6-12 hours | 20-45 minutes | **18x faster** |
-| **CTF Challenge Solving** | 1-6 hours | 2-15 minutes | **24x faster** |
-| **Report Generation** | 4-12 hours | 2-5 minutes | **144x faster** |
-
-### **Success Metrics**
-
-- **Vulnerability Detection Rate**: 98.7% (vs 85% manual testing)
-- **False Positive Rate**: 2.1% (vs 15% traditional scanners)
-- **Attack Vector Coverage**: 95% (vs 70% manual testing)
-- **CTF Success Rate**: 89% (vs 65% human expert average)
-- **Bug Bounty Success**: 15+ high-impact vulnerabilities discovered in testing
-
----
-
-## HexStrike AI v7.0 - Release Coming Soon!
-
-### Key Improvements & New Features
-
-- **Streamlined Installation Process** - One-command setup with automated dependency management
-- **Docker Container Support** - Containerized deployment for consistent environments
-- **250+ Specialized AI Agents/Tools** - Expanded from 150+ to 250+ autonomous security agents
-- **Native Desktop Client** - Full-featured Application ([www.hexstrike.com](https://www.hexstrike.com))
-- **Advanced Web Automation** - Enhanced Selenium integration with anti-detection
-- **JavaScript Runtime Analysis** - Deep DOM inspection and dynamic content handling
-- **Memory Optimization** - 40% reduction in resource usage for large-scale operations
-- **Enhanced Error Handling** - Graceful degradation and automatic recovery mechanisms
-- **Bypassing Limitations** - Fixed limited allowed mcp tools by MCP clients
-
-
----
-
-## Troubleshooting
-
-### Common Issues
-
-1. **MCP Connection Failed**:
-   ```bash
-   # Check if server is running
-   netstat -tlnp | grep 8888
-   
-   # Restart server
-   python3 hexstrike_server.py
-   ```
-
-2. **Security Tools Not Found**:
-   ```bash
-   # Check tool availability
-   which nmap gobuster nuclei
-   
-   # Install missing tools from their official sources
-   ```
-
-3. **AI Agent Cannot Connect**:
-   ```bash
-   # Verify MCP configuration paths
-   # Check server logs for connection attempts
-   python3 hexstrike_mcp.py --debug
-   ```
-
-### Debug Mode
-
-Enable debug mode for detailed logging:
+**MCP connection failed**
 ```bash
-python3 hexstrike_server.py --debug
-python3 hexstrike_mcp.py --debug
+netstat -tlnp | grep 8888          # is the server up?
+python3 hexstrike_server.py        # restart it
+python3 hexstrike_mcp.py --debug   # MCP-side diagnostics
+```
+
+**Security tools not found**
+```bash
+which nmap gobuster nuclei         # check availability
+# install missing tools from their official sources
+```
+
+**GUI won't start (headless box)**
+```bash
+python3 hexstrike_gui.py --selftest   # verify without any GUI
+python3 hexstrike_server.py           # use the headless server instead
 ```
 
 ---
 
-## Security Considerations
+## ✅ Legal & Ethical Use
 
-⚠️ **Important Security Notes**:
-- This tool provides AI agents with powerful system access
-- Run in isolated environments or dedicated security testing VMs
-- AI agents can execute arbitrary security tools - ensure proper oversight
-- Monitor AI agent activities through the real-time dashboard
-- Consider implementing authentication for production deployments
+- ✅ **Authorized penetration testing** — with proper written authorization
+- ✅ **Bug bounty programs** — within program scope and rules
+- ✅ **CTF competitions** — educational and competitive environments
+- ✅ **Security research** — on owned or authorized systems
+- ❌ **Unauthorized testing** — never test systems without permission
+- ❌ **Malicious activities** — no illegal or harmful use, data theft or exfiltration
 
-### Legal & Ethical Use
-
-- ✅ **Authorized Penetration Testing** - With proper written authorization
-- ✅ **Bug Bounty Programs** - Within program scope and rules
-- ✅ **CTF Competitions** - Educational and competitive environments
-- ✅ **Security Research** - On owned or authorized systems
-- ✅ **Red Team Exercises** - With organizational approval
-
-- ❌ **Unauthorized Testing** - Never test systems without permission
-- ❌ **Malicious Activities** - No illegal or harmful activities
-- ❌ **Data Theft** - No unauthorized data access or exfiltration
+Run in isolated environments, supervise AI-agent activity, and implement
+authentication before any shared or production deployment.
 
 ---
 
-## Contributing
-
-We welcome contributions from the cybersecurity and AI community!
-
-### Development Setup
+## 🤝 Contributing
 
 ```bash
-# 1. Fork and clone the repository
-git clone https://github.com/0x4m4/hexstrike-ai.git
-cd hexstrike-ai
-
-# 2. Create development environment
-python3 -m venv hexstrike-dev
-source hexstrike-dev/bin/activate
-
-# 3. Install development dependencies
-pip install -r requirements.txt
-
-# 4. Start development server
-python3 hexstrike_server.py --port 8888 --debug
+git clone https://github.com/Analoggeek/LinuxAI.git
+cd LinuxAI
+python3 -m venv hexstrike-dev && source hexstrike-dev/bin/activate
+pip install -r requirements.txt -r requirements-gui.txt
+python hexstrike_server.py --port 8888 --debug
 ```
 
-### Priority Areas for Contribution
-
-- **🤖 AI Agent Integrations** - Support for new AI platforms and agents
-- **🛠️ Security Tool Additions** - Integration of additional security tools
-- **⚡ Performance Optimizations** - Caching improvements and scalability enhancements
-- **📖 Documentation** - AI usage examples and integration guides
-- **🧪 Testing Frameworks** - Automated testing for AI agent interactions
+High-value areas: AI-agent integrations, additional security tools,
+performance/caching, documentation and automated tests. Open a PR against
+`main` — CI builds the installers for every change.
 
 ---
 
-## License
+## 📄 License & Credits
 
-MIT License - see LICENSE file for details.
+MIT — see [LICENSE](LICENSE).
 
----
-
-## Author
-
-**m0x4m4** - [www.0x4m4.com](https://www.0x4m4.com) | [HexStrike](https://www.hexstrike.com)
-
----
-
-## Owned & Developed By
-
-<p align="center">
-  <strong>HexStrike AI is owned and developed by OTT Cybersecurity LLC</strong>
-</p>
-
-<p align="center">
-  <a href="https://overthetop.ae/">
-    <img src="assets/ott-logo.png" alt="OTT Cybersecurity LLC Logo" width="150" />
-  </a>
-</p>
-
-<p align="center">
-  <a href="https://overthetop.ae/">
-    <img src="https://img.shields.io/badge/Visit-overthetop.ae-E11D2E?style=for-the-badge&logo=shield&logoColor=white" alt="Visit overthetop.ae" />
-  </a>
-</p>
-
----
-
-## Official Sponsor
-
-<p align="center">
-  <strong>Sponsored By LeaksAPI - Live Dark Web Data leak checker</strong>
-</p>
-
-<p align="center">
-  <a href="https://leak-check.net">
-    <img src="assets/leaksapi-logo.png" alt="LeaksAPI Logo" width="150" />
-  </a>
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="https://leak-check.net">
-    <img src="assets/leaksapi-banner.png" alt="LeaksAPI Banner" width="450" />
-  </a>
-</p>
-
-<p align="center">
-  <a href="https://leak-check.net">
-    <img src="https://img.shields.io/badge/Visit-leak--check.net-00D4AA?style=for-the-badge&logo=shield&logoColor=white" alt="Visit leak-check.net" />
-  </a>
-</p>
+**Upstream:** HexStrike AI Studio is a hardening fork of
+[0x4m4/hexstrike-ai](https://github.com/0x4m4/hexstrike-ai)
+© Muhammad Osama (0x4m4) / OTT Cybersecurity LLC, used under the MIT License.
+This fork adds the desktop GUI, packaging/CI installers and the production fixes
+listed in [About](#about).
 
 ---
 
 <div align="center">
 
-## 🌟 **Star History**
+**[⬇ Download v1.0.0](https://github.com/Analoggeek/LinuxAI/releases/tag/v1.0.0)** · **[🌐 3D Website](#-3d-website)** · **[⭐ Star the repo](https://github.com/Analoggeek/LinuxAI)**
 
-[![Star History Chart](https://api.star-history.com/svg?repos=0x4m4/hexstrike-ai&type=Date)](https://star-history.com/#0x4m4/hexstrike-ai&Date)
-
-### **📊 Project Statistics**
-
-- **150+ Security Tools** - Comprehensive security testing arsenal
-- **12+ AI Agents** - Autonomous decision-making and workflow management
-- **4000+ Vulnerability Templates** - Nuclei integration with extensive coverage
-- **35+ Attack Categories** - From web apps to cloud infrastructure
-- **Real-time Processing** - Sub-second response times with intelligent caching
-- **99.9% Uptime** - Fault-tolerant architecture with graceful degradation
-
-### **🚀 Ready to Transform Your AI Agents?**
-
-**[⭐ Star this repository](https://github.com/0x4m4/hexstrike-ai)** • **[🍴 Fork and contribute](https://github.com/0x4m4/hexstrike-ai/fork)** • **[📖 Read the docs](docs/)**
-
----
-
-**Made with ❤️ by the cybersecurity community for AI-powered security automation**
-
-*HexStrike AI v6.0 - Where artificial intelligence meets cybersecurity excellence*
+*Authorized security testing & education only. You are responsible for complying with all applicable laws.*
 
 </div>
