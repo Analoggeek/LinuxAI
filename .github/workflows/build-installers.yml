@@ -38,7 +38,11 @@ jobs:
         shell: pwsh
         run: |
           $exe = "dist\HexStrikeAI\HexStrikeAI.exe"
-          $p = Start-Process -FilePath $exe -ArgumentList "--run-server","--port","8899" -PassThru
+          $out = Join-Path $PWD "server.out"
+          $err = Join-Path $PWD "server.err"
+          Remove-Item $out, $err -ErrorAction SilentlyContinue
+          $p = Start-Process -FilePath $exe -ArgumentList "--run-server","--port","8899" `
+            -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
           $r = $null
           # cold start on Windows runners can take a while (Defender scan of
           # the fresh onedir + flask/aiohttp import chain) - poll up to 90s
@@ -52,30 +56,26 @@ jobs:
               Write-Host "poll $i : $($_.Exception.Message)"
             }
           }
-          try {
-            if (-not $r) {
-              if ($p.HasExited) {
-                Write-Host "SERVER EXITED early with code $($p.ExitCode)"
-              } else {
-                Write-Host "SERVER RUNNING but /health never answered"
-              }
-              foreach ($f in @(
-                "hexstrike.log",
-                "$env:LOCALAPPDATA\HexStrikeAI\hexstrike.log",
-                "$env:APPDATA\HexStrikeAI\hexstrike.log"
-              )) {
-                if (Test-Path $f) {
-                  Write-Host "=== tail $f ==="
-                  Get-Content $f -Tail 60
-                }
-              }
-              throw "frozen /health check failed"
-            }
-            Write-Host "FROZEN SERVER OK: $($r.Content.Substring(0, [Math]::Min(200, $r.Content.Length)))"
-          } finally {
+          if (-not $r) {
+            $state = if ($p.HasExited) { "EXITED code=$($p.ExitCode)" } else { "STILL-RUNNING" }
             Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
             Get-Process HexStrikeAI -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 1
+            $diag = "state=$state"
+            foreach ($f in @($out, $err, "hexstrike.log", "$env:LOCALAPPDATA\HexStrikeAI\hexstrike.log")) {
+              if (Test-Path $f) {
+                $tail = (Get-Content $f -Tail 30) -join ' | '
+                $diag += " ;; [$f] $tail"
+              }
+            }
+            $diag = $diag -replace '\s+', ' '
+            if ($diag.Length -gt 6000) { $diag = $diag.Substring(0, 6000) }
+            Write-Host "::error title=Frozen health::$diag"
+            throw "frozen /health check failed"
           }
+          Write-Host "FROZEN SERVER OK: $($r.Content.Substring(0, [Math]::Min(200, $r.Content.Length)))"
+          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          Get-Process HexStrikeAI -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4

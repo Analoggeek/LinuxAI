@@ -548,12 +548,29 @@ class ServerManager:
 # Run modes: server / mcp (headless)
 # ---------------------------------------------------------------------------
 
+def _ensure_std_streams() -> None:
+    """Windowed builds (console=False) launched without redirected handles
+    (e.g. Windows ``Start-Process``) get ``sys.stdout``/``sys.stderr`` as
+    ``None``; every ``print()`` in the server would then crash the process
+    before it ever binds the port.  Point them at the null device instead."""
+    for name in ("stdout", "stderr"):
+        if getattr(sys, name, None) is None:
+            try:
+                setattr(
+                    sys, name,
+                    open(os.devnull, "w", encoding="utf-8", errors="replace"),
+                )
+            except Exception:
+                pass
+
+
 def run_server_mode() -> int:
     """Exec the bundled API server in this process (used by --run-server)."""
     script = find_server_script()
     sys.argv = [script] + [a for a in sys.argv[1:] if a != "--run-server"]
     import runpy
 
+    _ensure_std_streams()
     try:
         sys.stdout.reconfigure(line_buffering=True)  # type: ignore[union-attr]
     except Exception:
@@ -568,6 +585,7 @@ def run_mcp_mode() -> int:
     sys.argv = [script] + [a for a in sys.argv[1:] if a != "--run-mcp"]
     import runpy
 
+    _ensure_std_streams()
     runpy.run_path(script, run_name="__main__")
     return 0
 
