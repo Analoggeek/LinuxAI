@@ -1,0 +1,3 @@
+# Build-time only dependencies for packaging HexStrike AI Studio
+pyinstaller>=6.3,<7.0
+pillow>=10.0.0,<12.0.0

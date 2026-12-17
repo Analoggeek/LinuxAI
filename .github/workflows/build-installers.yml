@@ -1,0 +1,118 @@
+name: Build Installers
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Windows installer (.exe)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-gui.txt -r packaging/build-requirements.txt
+
+      - name: Headless self-test (source)
+        run: python hexstrike_gui.py --selftest
+
+      - name: GUI smoke test (source)
+        run: python hexstrike_gui.py --smoke-gui
+
+      - name: Build installer
+        run: python packaging/build.py
+
+      - name: Frozen server health check
+        shell: pwsh
+        run: |
+          $exe = "dist\HexStrikeAI\HexStrikeAI.exe"
+          $p = Start-Process -FilePath $exe -ArgumentList "--run-server","--port","8899" -PassThru
+          Start-Sleep -Seconds 12
+          try {
+            $r = Invoke-WebRequest -Uri "http://127.0.0.1:8899/health" -UseBasicParsing -TimeoutSec 10
+            if ($r.StatusCode -ne 200) { throw "health status $($r.StatusCode)" }
+            Write-Host "FROZEN SERVER OK: $($r.Content.Substring(0, [Math]::Min(200, $r.Content.Length)))"
+          } finally {
+            Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+            Get-Process HexStrikeAI -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          }
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HexStrikeAI-Windows
+          path: dist/installers/*
+          if-no-files-found: error
+
+  macos:
+    name: macOS installer (.dmg)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-gui.txt -r packaging/build-requirements.txt
+
+      - name: Headless self-test (source)
+        run: python hexstrike_gui.py --selftest
+
+      - name: Build installer
+        run: python packaging/build.py
+
+      - name: Frozen server health check
+        run: |
+          BIN="dist/HexStrike AI.app/Contents/MacOS/HexStrikeAI"
+          "$BIN" --run-server --port 8899 &
+          PID=$!
+          sleep 14
+          curl -sf -m 10 http://127.0.0.1:8899/health | head -c 200
+          echo
+          kill "$PID" 2>/dev/null || true
+          pkill -f "HexStrikeAI --run-server" 2>/dev/null || true
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HexStrikeAI-macOS
+          path: dist/installers/*
+          if-no-files-found: error
+
+  release:
+    name: Attach installers to GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Create release & upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p release
+          cp artifacts/HexStrikeAI-Windows/* release/ || true
+          cp artifacts/HexStrikeAI-macOS/* release/ || true
+          gh release view "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1 \
+            || gh release create "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" --title "HexStrike AI ${GITHUB_REF_NAME}" --generate-notes
+          gh release upload "${GITHUB_REF_NAME}" release/* --repo "${GITHUB_REPOSITORY}" --clobber
