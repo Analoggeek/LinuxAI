@@ -554,12 +554,19 @@ def _ensure_std_streams() -> None:
     ``None``; every ``print()`` in the server would then crash the process
     before it ever binds the port.  Point them at the null device instead."""
     for name in ("stdout", "stderr"):
-        if getattr(sys, name, None) is None:
+        stream = getattr(sys, name, None)
+        if stream is None:
             try:
                 setattr(
                     sys, name,
                     open(os.devnull, "w", encoding="utf-8", errors="replace"),
                 )
+            except Exception:
+                pass
+        else:
+            # Windows locale codecs (cp1252) choke on the emoji the server logs
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
             except Exception:
                 pass
 

@@ -5714,9 +5714,15 @@ class ProcessManager:
 class PythonEnvironmentManager:
     """Manage Python virtual environments and dependencies"""
 
-    def __init__(self, base_dir: str = "/tmp/hexstrike_envs"):
+    def __init__(self, base_dir: Optional[str] = None):
+        if base_dir is None:
+            # "/tmp" is POSIX-only; on Windows use the per-user temp dir
+            # (mkdir on a drive-relative \tmp path raises WinError 3 at import)
+            base_dir = ("/tmp/hexstrike_envs" if os.name != "nt"
+                        else os.path.join(os.environ.get("TEMP") or os.getcwd(),
+                                          "hexstrike_envs"))
         self.base_dir = Path(base_dir)
-        self.base_dir.mkdir(exist_ok=True)
+        self.base_dir.mkdir(parents=True, exist_ok=True)
 
     def create_venv(self, env_name: str) -> Path:
         """Create a new virtual environment"""
@@ -8937,9 +8943,15 @@ def _determine_operation_type(tool_name: str) -> str:
 class FileOperationsManager:
     """Handle file operations with security and validation"""
 
-    def __init__(self, base_dir: str = "/tmp/hexstrike_files"):
+    def __init__(self, base_dir: Optional[str] = None):
+        if base_dir is None:
+            # "/tmp" is POSIX-only; on Windows use the per-user temp dir
+            # (module-level mkdir on \tmp\... raises WinError 3 and kills import)
+            base_dir = ("/tmp/hexstrike_files" if os.name != "nt"
+                        else os.path.join(os.environ.get("TEMP") or os.getcwd(),
+                                          "hexstrike_files"))
         self.base_dir = Path(base_dir)
-        self.base_dir.mkdir(exist_ok=True)
+        self.base_dir.mkdir(parents=True, exist_ok=True)
         self.max_file_size = 100 * 1024 * 1024  # 100MB
 
     def create_file(self, filename: str, content: str, binary: bool = False) -> Dict[str, Any]:

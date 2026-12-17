@@ -41,6 +41,7 @@ jobs:
           $out = Join-Path $PWD "server.out"
           $err = Join-Path $PWD "server.err"
           Remove-Item $out, $err -ErrorAction SilentlyContinue
+          $env:PYTHONUTF8 = "1"
           $p = Start-Process -FilePath $exe -ArgumentList "--run-server","--port","8899" `
             -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
           $r = $null
