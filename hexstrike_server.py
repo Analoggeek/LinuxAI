@@ -9041,6 +9041,15 @@ file_manager = FileOperationsManager()
 
 # API Routes
 
+# Cached tool-availability snapshot for /health: a full scan is ~120 serial
+# `which` probes (~0.9s each on Windows via cmd), far too slow to run inline
+# on every liveness probe.  The snapshot is refreshed by a background thread.
+_HEALTH_TOOLS_LOCK = threading.Lock()
+_HEALTH_TOOLS_STATUS = {}
+_HEALTH_TOOLS_TS = 0.0
+_HEALTH_TOOLS_RUNNING = False
+
+
 @app.route("/health", methods=["GET"])
 def health_check():
     """Health check endpoint with comprehensive tool detection"""
@@ -9114,16 +9123,38 @@ def health_check():
         password_tools + binary_tools + forensics_tools + cloud_tools +
         osint_tools + exploitation_tools + api_tools + wireless_tools + additional_tools
     )
-    tools_status = {}
+    # Serve the last availability snapshot immediately; kick off a background
+    # refresh when stale (at most one scan in flight) so this endpoint never
+    # blocks liveness probes for minutes.
+    global _HEALTH_TOOLS_RUNNING
+    now = time.time()
+    with _HEALTH_TOOLS_LOCK:
+        tools_status = dict(_HEALTH_TOOLS_STATUS)
+        need_refresh = (
+            not _HEALTH_TOOLS_RUNNING
+            and (not tools_status or now - _HEALTH_TOOLS_TS > 60)
+        )
+        if need_refresh:
+            _HEALTH_TOOLS_RUNNING = True
 
-    for tool in all_tools:
-        try:
-            result = execute_command(f"which {tool}", use_cache=True)
-            tools_status[tool] = result["success"]
-        except:
-            tools_status[tool] = False
+    def _scan_tools():
+        global _HEALTH_TOOLS_STATUS, _HEALTH_TOOLS_TS, _HEALTH_TOOLS_RUNNING
+        status = {}
+        for tool in all_tools:
+            try:
+                result = execute_command(f"which {tool}", use_cache=True)
+                status[tool] = result["success"]
+            except Exception:
+                status[tool] = False
+        with _HEALTH_TOOLS_LOCK:
+            _HEALTH_TOOLS_STATUS = status
+            _HEALTH_TOOLS_TS = time.time()
+            _HEALTH_TOOLS_RUNNING = False
 
-    all_essential_tools_available = all(tools_status[tool] for tool in essential_tools)
+    if need_refresh:
+        threading.Thread(target=_scan_tools, daemon=True, name="health-tool-scan").start()
+
+    all_essential_tools_available = all(tools_status.get(tool, False) for tool in essential_tools)
 
     category_stats = {
         "essential": {"total": len(essential_tools), "available": sum(1 for tool in essential_tools if tools_status.get(tool, False))},
