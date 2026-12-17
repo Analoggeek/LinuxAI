@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HexStrike AI Studio — Cross-Platform Security Research Suite</title>
+<meta name="description" content="HexStrike AI Studio: 150+ security tools, MCP-native automation, hardened headless core, one-click installers for Windows, macOS (Arm & Intel) and Linux.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2 29,9.5 29,22.5 16,30 3,22.5 3,9.5' fill='none' stroke='%2300ff9c' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js" } }
+</script>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="scanlines" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top">
+      <svg class="hexlogo" viewBox="0 0 32 32" aria-hidden="true">
+        <polygon points="16,2 29,9.5 29,22.5 16,30 3,22.5 3,9.5" />
+        <polygon class="inner" points="16,8 24,12.5 24,19.5 16,24 8,19.5 8,12.5" />
+      </svg>
+      <span>HexStrike <em>AI</em></span>
+    </a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#installers">Installers</a>
+      <a href="#about">About</a>
+      <a class="btn btn-sm" href="https://github.com/Analoggeek/LinuxAI" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ======================= HERO ======================= -->
+  <section class="hero">
+    <div class="hero-content reveal">
+      <div class="chip">⚡ v1.0.0 · Windows · macOS (Arm &amp; Intel) · Linux</div>
+      <h1>HEXSTRIKE <span class="grad">AI&nbsp;STUDIO</span></h1>
+      <p class="tagline">
+        Cross-platform offensive-security research suite — <b>150+ tools</b>,
+        MCP-native automation, a hardened headless core, and one-click installers.
+        Everything runs <b>on your machine</b>.
+      </p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#installers">⬇ Download installers</a>
+        <a class="btn btn-ghost" href="https://github.com/Analoggeek/LinuxAI" target="_blank" rel="noopener">View source on GitHub</a>
+      </div>
+      <div class="stats">
+        <div><b>150+</b><span>MCP tools</span></div>
+        <div><b>4</b><span>installer builds</span></div>
+        <div><b>&lt;2s</b><span><code>/health</code> probes</span></div>
+        <div><b>0</b><span>telemetry</span></div>
+      </div>
+    </div>
+    <a class="scroll-hint" href="#features" aria-label="Scroll to features">▾</a>
+  </section>
+
+  <!-- ======================= FEATURES ======================= -->
+  <section id="features" class="section">
+    <h2 class="reveal">Built for <span class="grad">real engagements</span></h2>
+    <p class="sub reveal">A desktop studio around a headless server — GUI when you want it, CLI and MCP when you don't.</p>
+    <div class="grid">
+      <article class="card reveal">
+        <div class="ico">🧰</div>
+        <h3>150+ security tools</h3>
+        <p>Recon, scanning, exploitation, fuzzing, web and binary analysis — one unique, de-duplicated tool registry exposed over a single API.</p>
+      </article>
+      <article class="card reveal">
+        <div class="ico">🔌</div>
+        <h3>MCP-native</h3>
+        <p>Ships a Model Context Protocol server (<code>hexstrike_mcp.py</code>) so AI agents can drive the whole toolset over stdio or HTTP.</p>
+      </article>
+      <article class="card reveal">
+        <div class="ico">🖥️</div>
+        <h3>GUI + headless</h3>
+        <p>Tk desktop console with task management, or run the Flask server bare (<code>--run-server</code>) for CI, containers and scripts.</p>
+      </article>
+      <article class="card reveal">
+        <div class="ico">🩺</div>
+        <h3>Fast <code>/health</code> liveness</h3>
+        <p>Snapshot-cached health with background tool scanning — probes answer in ~1s instead of blocking on a 100+ tool <code>which</code>-sweep.</p>
+      </article>
+      <article class="card reveal">
+        <div class="ico">📦</div>
+        <h3>One-click installers</h3>
+        <p>Windows <code>.exe</code>, macOS <code>.dmg</code> for Apple Silicon <em>and</em> Intel, Linux tarball — all built and attached by GitHub Actions.</p>
+      </article>
+      <article class="card reveal">
+        <div class="ico">🛡️</div>
+        <h3>Hardened fork</h3>
+        <p>Localhost-only binding, frozen-app std-stream guards, platform-safe temp paths, UTF-8 consoles — the bugs you hit at 2&nbsp;a.m. are already fixed.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ======================= INSTALLERS ======================= -->
+  <section id="installers" class="section alt">
+    <h2 class="reveal">One-click <span class="grad">installers</span></h2>
+    <p class="sub reveal">Pick your platform — every artifact is built from source by CI and attached to the release.</p>
+    <div class="table-wrap reveal">
+      <table>
+        <thead>
+          <tr><th>Platform</th><th>File</th><th>Notes</th><th></th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="os">🪟 Windows 10/11</span></td>
+            <td><code>HexStrikeAI-Setup-1.0.0.exe</code></td>
+            <td>x86_64 · Inno Setup installer</td>
+            <td><a class="btn btn-sm btn-primary" href="https://github.com/Analoggeek/LinuxAI/releases/download/v1.0.0/HexStrikeAI-Setup-1.0.0.exe">Download</a></td>
+          </tr>
+          <tr>
+            <td><span class="os">🍎 macOS · Apple Silicon</span></td>
+            <td><code>HexStrikeAI-1.0.0-macos-arm64.dmg</code></td>
+            <td>M1 / M2 / M3 / M4</td>
+            <td><a class="btn btn-sm btn-primary" href="https://github.com/Analoggeek/LinuxAI/releases/download/v1.0.0/HexStrikeAI-1.0.0-macos-arm64.dmg">Download</a></td>
+          </tr>
+          <tr>
+            <td><span class="os">🍎 macOS · Intel</span></td>
+            <td><code>HexStrikeAI-1.0.0-macos-x86_64.dmg</code></td>
+            <td>x86_64 · 2015–2020 Macs</td>
+            <td><a class="btn btn-sm btn-primary" href="https://github.com/Analoggeek/LinuxAI/releases/download/v1.0.0/HexStrikeAI-1.0.0-macos-x86_64.dmg">Download</a></td>
+          </tr>
+          <tr>
+            <td><span class="os">🐧 Linux</span></td>
+            <td><code>build from source</code></td>
+            <td><code>python3 hexstrike_gui.py</code> or tarball build</td>
+            <td><a class="btn btn-sm btn-ghost" href="https://github.com/Analoggeek/LinuxAI#-quick-start">Instructions</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note reveal">All artifacts → <a href="https://github.com/Analoggeek/LinuxAI/releases/tag/v1.0.0" target="_blank" rel="noopener">GitHub Release “HexStrike AI v1.0.0”</a> · built by <code>Build Installers</code> workflow.</p>
+  </section>
+
+  <!-- ======================= ABOUT ======================= -->
+  <section id="about" class="section">
+    <h2 class="reveal">About <span class="grad">HexStrike AI Studio</span></h2>
+    <div class="about-grid">
+      <div class="about-copy reveal">
+        <p>
+          <b>HexStrike AI Studio</b> is an open-source, cross-platform security-research
+          platform: a Tk desktop console wrapped around a headless Flask server that
+          exposes <b>150+ offensive-security tools</b> — recon, scanning, exploitation,
+          fuzzing, web and binary analysis — through one unified API and an
+          <b>MCP server</b> that lets AI agents drive the whole toolset.
+        </p>
+        <p>
+          It is a hardening-focused fork of
+          <a href="https://github.com/0x4m4/hexstrike-ai" target="_blank" rel="noopener">0x4m4/hexstrike-ai</a>.
+          The upstream project was cloned and diff-verified, then given a series of
+          production fixes: localhost-only binding, de-duplicated tool registry,
+          explicit dependency declarations, guarded optional imports, frozen-app
+          std-stream protection, platform-safe temp paths, UTF-8 console handling on
+          Windows, and a snapshot-cached <code>/health</code> endpoint so liveness
+          probes answer instantly instead of blocking on a serial tool scan.
+        </p>
+        <ul class="checks">
+          <li>Cross-platform CI: Windows <code>.exe</code> + macOS <code>.dmg</code> (Arm &amp; Intel)</li>
+          <li>Headless <code>--run-server</code> and GUI <code>--selftest</code> modes</li>
+          <li>Model Context Protocol integration for AI-agent automation</li>
+          <li>Fully local — no telemetry, no cloud dependency</li>
+        </ul>
+      </div>
+      <figure class="about-art reveal">
+        <img src="assets/hero.png" alt="HexStrike AI hex-shield emblem" loading="lazy">
+        <figcaption>HexShield — the studio's emblem</figcaption>
+      </figure>
+    </div>
+    <div class="callout reveal">
+      <h3>⚠️ Authorized use only</h3>
+      <p>
+        HexStrike AI Studio is provided for <b>authorized security testing, research
+        and education</b> only. Scan and test only systems you own or have explicit
+        permission to assess. Misuse against systems without consent is prohibited —
+        you are solely responsible for how you use this software.
+      </p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot-inner">
+      <div class="brand small">
+        <svg class="hexlogo" viewBox="0 0 32 32" aria-hidden="true">
+          <polygon points="16,2 29,9.5 29,22.5 16,30 3,22.5 3,9.5" />
+        </svg>
+        <span>HexStrike AI Studio</span>
+      </div>
+      <p>Fork of <a href="https://github.com/0x4m4/hexstrike-ai" target="_blank" rel="noopener">0x4m4/hexstrike-ai</a> ·
+         <a href="https://github.com/Analoggeek/LinuxAI" target="_blank" rel="noopener">Analoggeek/LinuxAI</a> ·
+         v1.0.0</p>
+      <p class="tiny">Authorized testing &amp; education only. You are responsible for complying with all applicable laws.</p>
+    </div>
+  </footer>
+</main>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>
