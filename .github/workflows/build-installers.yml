@@ -39,10 +39,38 @@ jobs:
         run: |
           $exe = "dist\HexStrikeAI\HexStrikeAI.exe"
           $p = Start-Process -FilePath $exe -ArgumentList "--run-server","--port","8899" -PassThru
-          Start-Sleep -Seconds 12
+          $r = $null
+          # cold start on Windows runners can take a while (Defender scan of
+          # the fresh onedir + flask/aiohttp import chain) - poll up to 90s
+          for ($i = 0; $i -lt 30 -and -not $r; $i++) {
+            Start-Sleep -Seconds 3
+            try {
+              $r = Invoke-WebRequest -Uri "http://127.0.0.1:8899/health" `
+                -UseBasicParsing -TimeoutSec 5 -NoProxy
+              if ($r.StatusCode -ne 200) { $r = $null }
+            } catch {
+              Write-Host "poll $i : $($_.Exception.Message)"
+            }
+          }
           try {
-            $r = Invoke-WebRequest -Uri "http://127.0.0.1:8899/health" -UseBasicParsing -TimeoutSec 10
-            if ($r.StatusCode -ne 200) { throw "health status $($r.StatusCode)" }
+            if (-not $r) {
+              if ($p.HasExited) {
+                Write-Host "SERVER EXITED early with code $($p.ExitCode)"
+              } else {
+                Write-Host "SERVER RUNNING but /health never answered"
+              }
+              foreach ($f in @(
+                "hexstrike.log",
+                "$env:LOCALAPPDATA\HexStrikeAI\hexstrike.log",
+                "$env:APPDATA\HexStrikeAI\hexstrike.log"
+              )) {
+                if (Test-Path $f) {
+                  Write-Host "=== tail $f ==="
+                  Get-Content $f -Tail 60
+                }
+              }
+              throw "frozen /health check failed"
+            }
             Write-Host "FROZEN SERVER OK: $($r.Content.Substring(0, [Math]::Min(200, $r.Content.Length)))"
           } finally {
             Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
